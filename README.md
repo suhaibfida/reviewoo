@@ -1,6 +1,5 @@
 # Reviewoo
 
-<<<<<<< HEAD
 A real-time review board for creating, editing, searching, and deleting reviews. Updates appear in every open browser without refreshing.
 =======
 A full-stack, real-time review management application. Anyone can view, create,
@@ -11,10 +10,6 @@ another user changes the data — no refresh required.
 <img width="1336" height="598" alt="image" src="https://github.com/user-attachments/assets/fff518cd-25e2-4f57-885b-1bd596ad07ae" />
 <img width="1205" height="593" alt="image" src="https://github.com/user-attachments/assets/f53ae40d-f31c-4689-a7dd-dbcabac933e7" />
 <img width="1292" height="595" alt="image" src="https://github.com/user-attachments/assets/2462e187-94fc-4cfe-9854-b7e765f05db8" />
-
-
-
->>>>>>> ac0ccad7691b6abf3cc709e4e83a05d655e39314
 
 ## What it includes
 
@@ -51,7 +46,6 @@ another user changes the data — no refresh required.
    - `PORT`: API port; defaults to `4000`.
    - `CLIENT_ORIGIN`: allowed frontend URL; defaults to `http://localhost:5173`.
 
-<<<<<<< HEAD
 3. Generate the Prisma client and apply the database migration:
 =======
 ## Getting Started
