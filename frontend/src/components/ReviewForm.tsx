@@ -55,7 +55,7 @@ export function ReviewForm({
   return (
     <form className="review-form" onSubmit={handleSubmit} noValidate>
       <div className="field">
-        <label htmlFor="review-title">Title</label>
+        <div className="field-heading"><label htmlFor="review-title">Title</label><span className="character-count">{title.length}/200</span></div>
         <input
           id="review-title"
           type="text"
@@ -68,13 +68,13 @@ export function ReviewForm({
       </div>
 
       <div className="field">
-        <label htmlFor="review-content">Content</label>
+        <div className="field-heading"><label htmlFor="review-content">Your review</label><span className="character-count">{content.length}/5,000</span></div>
         <textarea
           id="review-content"
           value={content}
           rows={8}
           maxLength={5000}
-          placeholder="Write your review..."
+          placeholder="What stood out? Share the details that matter..."
           onChange={(event) => setContent(event.target.value)}
           disabled={submitting || deleting}
         />

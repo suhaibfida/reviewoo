@@ -11,7 +11,7 @@ const server = http.createServer(app);
 initSocketServer(server);
 
 server.listen(PORT, () => {
-  console.log(`Live Reviews API listening on http://localhost:${PORT}`);
+  console.log(`Reviewoo API listening on http://localhost:${PORT}`);
 });
 
 async function shutdown(signal: string): Promise<void> {

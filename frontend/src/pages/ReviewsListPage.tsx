@@ -5,28 +5,26 @@ import { useReviews } from "../hooks/useReviews";
 import { api, getErrorMessage } from "../services/api";
 import type { HighlightKind, Review } from "../types";
 import { formatDateTime } from "../utils/format";
-import {
-  filterAndSortReviews,
-  SortOption,
-} from "../utils/reviews";
+import { filterAndSortReviews, type SortOption } from "../utils/reviews";
 
-const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: "date-desc", label: "Date (newest first)" },
-  { value: "date-asc", label: "Date (oldest first)" },
-  { value: "title-asc", label: "Title (A-Z)" },
-  { value: "title-desc", label: "Title (Z-A)" },
-];
+interface ReviewsListPageProps {
+  search: string;
+  onSearchChange: (search: string) => void;
+  sort: SortOption;
+}
 
 function highlightClass(kind: HighlightKind | undefined): string {
   return kind ? `row-highlight-${kind}` : "";
 }
 
-export function ReviewsListPage() {
+export function ReviewsListPage({
+  search,
+  onSearchChange,
+  sort,
+}: ReviewsListPageProps) {
   const { reviews, loading, error, highlights, refresh, markDeleted, clearHighlight } =
     useReviews();
 
-  const [search, setSearch] = useState("");
-  const [sort, setSort] = useState<SortOption>("date-desc");
   const [deletedReview, setDeletedReview] = useState<Review | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
@@ -35,6 +33,10 @@ export function ReviewsListPage() {
     () => filterAndSortReviews(reviews, search, sort),
     [reviews, search, sort]
   );
+  const recentCount = useMemo(() => {
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    return reviews.filter((review) => Date.parse(review.createdAt) >= weekAgo).length;
+  }, [reviews]);
 
   useEffect(() => {
     if (!deletedReview) {
@@ -82,48 +84,26 @@ export function ReviewsListPage() {
   }
 
   return (
-    <section className="page">
-      <div className="page-header">
-        <div>
+    <section className="page page-dashboard">
+      <div className="page-hero">
+        <div className="page-hero-content">
+          <span className="eyebrow">
+            <span className="live-dot" aria-hidden="true" />
+            Live review board
+          </span>
           <h1>Reviews</h1>
           <p className="page-subtitle">
             {reviews.length} {reviews.length === 1 ? "review" : "reviews"} in
             total. Updates appear live.
           </p>
         </div>
-        <Link to="/new" className="button button-primary">
-          Create Review
+        <Link to="/new" className="button button-primary button-lg">
+          <span aria-hidden="true">+</span> Create review
         </Link>
       </div>
 
-      <div className="toolbar">
-        <div className="field field-inline">
-          <label htmlFor="search">Search</label>
-          <input
-            id="search"
-            type="search"
-            value={search}
-            placeholder="Search by title or content"
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </div>
-
-        <div className="field field-inline">
-          <label htmlFor="sort">Sort by</label>
-          <select
-            id="sort"
-            value={sort}
-            onChange={(event) => setSort(event.target.value as SortOption)}
-          >
-            {SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
+      <div className="dashboard-layout">
+        <div className="dashboard-content">
       {error ? (
         <div className="notice notice-error" role="alert">
           <span>{error}</span>
@@ -151,13 +131,14 @@ export function ReviewsListPage() {
       ) : null}
 
       {loading && reviews.length === 0 ? (
-        <p className="state-message">Loading reviews...</p>
+        <div className="empty-state" role="status"><span className="loading-orb" /><strong>Gathering your reviews</strong><span>Just a moment while the board loads.</span></div>
       ) : visibleReviews.length === 0 ? (
-        <p className="state-message">
-          {reviews.length === 0
-            ? "No reviews yet. Create the first one!"
-            : "No reviews match your search."}
-        </p>
+        <div className="empty-state">
+          <span className="empty-icon" aria-hidden="true">{reviews.length === 0 ? "✦" : "⌕"}</span>
+          <strong>{reviews.length === 0 ? "Your board starts here" : "No reviews found"}</strong>
+          <span>{reviews.length === 0 ? "Capture the first thought and keep your team in the loop." : "Try another title or keyword, or clear your search."}</span>
+          {reviews.length === 0 ? <Link to="/new" className="button button-primary">Create your first review</Link> : <button type="button" className="button" onClick={() => onSearchChange("")}>Clear search</button>}
+        </div>
       ) : (
         <div className="table-wrapper">
           <table className="review-table">
@@ -177,13 +158,19 @@ export function ReviewsListPage() {
                   key={review.id}
                   className={highlightClass(highlights[review.id])}
                 >
-                  <td className="col-index">{index + 1}</td>
-                  <td className="col-title">{review.title}</td>
-                  <td className="col-content">{review.content}</td>
-                  <td className="col-date">
+                  <td className="col-index" data-label="#">
+                    {index + 1}
+                  </td>
+                  <td className="col-title" data-label="Title">
+                    {review.title}
+                  </td>
+                  <td className="col-content" data-label="Content">
+                    {review.content}
+                  </td>
+                  <td className="col-date" data-label="Date">
                     {formatDateTime(review.createdAt)}
                   </td>
-                  <td className="col-actions">
+                  <td className="col-actions" data-label="Edit">
                     <Link
                       to={`/${review.id}`}
                       className="button button-small"
@@ -191,7 +178,7 @@ export function ReviewsListPage() {
                       Edit
                     </Link>
                   </td>
-                  <td className="col-actions">
+                  <td className="col-actions" data-label="Delete">
                     <button
                       type="button"
                       className="button button-small button-danger"
@@ -210,6 +197,29 @@ export function ReviewsListPage() {
           </table>
         </div>
       )}
+
+        </div>
+        <aside className="dashboard-sidebar" aria-label="Review controls">
+          <div className="review-stats" aria-label="Review summary">
+            <article className="stat-card">
+              <span className="stat-icon stat-icon-purple" aria-hidden="true">✦</span>
+              <div><span className="stat-label">All reviews</span><strong>{reviews.length}</strong></div>
+              <span className="stat-note">In your workspace</span>
+            </article>
+            <article className="stat-card">
+              <span className="stat-icon stat-icon-green" aria-hidden="true">↗</span>
+              <div><span className="stat-label">This week</span><strong>{recentCount}</strong></div>
+              <span className="stat-note">Added in the last 7 days</span>
+            </article>
+            <article className="stat-card stat-card-live">
+              <span className="live-dot" aria-hidden="true" />
+              <div><span className="stat-label">Board status</span><strong>Live</strong></div>
+              <span className="stat-note">Changes sync instantly</span>
+            </article>
+          </div>
+
+        </aside>
+      </div>
 
       {deletedReview ? (
         <Snackbar

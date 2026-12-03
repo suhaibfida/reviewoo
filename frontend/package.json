@@ -2,7 +2,7 @@
   "name": "frontend",
   "version": "1.0.0",
   "private": true,
-  "description": "Live Reviews React frontend",
+  "description": "Reviewoo real-time reviews frontend",
   "type": "module",
   "scripts": {
     "dev": "vite",
