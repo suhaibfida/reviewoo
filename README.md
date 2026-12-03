@@ -88,7 +88,7 @@ Prerequisites: **Node.js 18+** and an npm version that supports workspaces
 (npm 7+).
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/suhaibfida/reviewoo
 cd reviewoo
 npm install
 ```
